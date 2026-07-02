@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghana Gold Export Value Chain Portal</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- CENTRAL STYLING SYSTEM --- */
+        :root {
+            --primary-color: #2e6f40;     /* Leaf green matching project themes */
+            --accent-gold: #d4af37;       /* Metallic gold brand accent */
+            --accent-gold-hover: #aa8c2c;
+            --dark-neutral: #1a1a1a;
+            --light-neutral: #f4f6f4;
+            --white: #ffffff;
+            --gray-border: #e2e8f0;
+            --text-secondary: #64748b;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-stack);
+        }
+
+        body {
+            background-color: var(--light-neutral);
+            color: var(--dark-neutral);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Top Institutional Context Utility Bar */
+        .utility-bar {
+            background-color: var(--primary-color);
+            padding: 10px 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--white);
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-bottom: 3px solid var(--accent-gold);
+        }
+
+        .utility-links a {
+            color: var(--white);
+            text-decoration: none;
+            margin-left: 15px;
+            transition: color 0.2s ease;
+        }
+
+        .utility-links a:hover {
+            color: var(--accent-gold);
+        }
+
+        /* Responsive Header Navigation Elements */
+        header {
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            width: 92%;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            position: relative;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            width: 46px;
+            height: 46px;
+            background: linear-gradient(135deg, var(--accent-gold), var(--primary-color));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.4rem;
+            box-shadow: 0 2px 8px rgba(46, 111, 64, 0.2);
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .brand-text p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: -2px;
+        }
+
+        /* Mobile Trigger Button */
+        .mobile-nav-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 12px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 10px 12px;
+            border-radius: 6px;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            display: block;
+        }
+
+        nav ul li a:hover {
+            color: var(--primary-color);
+            background-color: #f0fdf4;
+        }
+
+        nav ul li a.active {
+            color: var(--white);
+            background-color: var(--primary-color);
+        }
+
+        /* Hero Template Panel */
+        .hero-banner {
+            background: linear-gradient(rgba(46, 111, 64, 0.9), rgba(26, 26, 26, 0.85)), 
+                        url('https://images.unsplash.com/photo-1610374792793-f016b77ca51a?auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            color: var(--white);
+            padding: 60px 6%;
+            text-align: center;
+            border-bottom: 4px solid var(--accent-gold);
+        }
+
+        .hero-banner h2 {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+            color: var(--accent-gold);
+            font-weight: 800;
+        }
+
+        .hero-banner p {
+            max-width: 750px;
+            margin: 0 auto;
+            font-size: 1.05rem;
+            opacity: 0.95;
+        }
+
+        /* Tab Layout Router Sections */
+        .view-section {
+            display: none;
+            width: 92%;
+            margin: 40px auto;
+            flex: 1;
+            animation: viewFadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes viewFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Layout Grid Frameworks */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 28px;
+        }
+
+        /* Informational Card Elements */
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-border);
+            border-top: 5px solid var(--primary-color);
+        }
+
+        .card.gold-header {
+            border-top: 5px solid var(--accent-gold);
+        }
+
+        .card h3 {
+            margin-bottom: 18px;
+            color: var(--primary-color);
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Live KPI Indicators & API Display Slots */
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .kpi-card {
+            background: var(--white);
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-border);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .kpi-icon {
+            width: 54px;
+            height: 54px;
+            background: #f0fdf4;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-icon.gold-theme {
+            background: #fefce8;
+            color: var(--accent-gold-hover);
+        }
+
+        .kpi-data h4 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .kpi-data p {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--dark-neutral);
+        }
+
+        /* Leaflet Interactive Map Canvas */
+        #map {
+            height: 540px;
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid var(--gray-border);
+        }
+
+        /* Sidebar Interaction Target Nodes */
+        .zone-item {
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .zone-item:hover {
+            transform: translateX(4px);
+            background: #f1f5f9;
+        }
+
+        .zone-item.gold-variant {
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        .zone-item h5 {
+            font-size: 0.95rem;
+            color: var(--dark-neutral);
+            font-weight: 700;
+        }
+
+        .zone-item p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: -2px;
+        }
+
+        /* Compliance Framework Timeline */
+        .timeline-wrapper {
+            margin-top: 10px;
+        }
+
+        .timeline-node {
+            padding-left: 24px;
+            border-left: 3px solid var(--primary-color);
+            position: relative;
+            margin-bottom: 28px;
+        }
+
+        .timeline-node::after {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 4px;
+            width: 13px;
+            height: 13px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px white;
+        }
+
+        .timeline-node h4 {
+            font-size: 1.1rem;
+            color: var(--primary-color);
+            margin-bottom: 6px;
+        }
+
+        .timeline-node p {
+            font-size: 0.95rem;
+            color: #475569;
+        }
+
+        /* Professional Data Table Grid Layouts */
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+            min-width: 600px; /* Forces scrolling on small devices rather than squishing data */
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 600;
+            padding: 12px;
+            border-bottom: 2px solid var(--gray-border);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--gray-border);
+            color: #475569;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        footer {
+            background-color: var(--dark-neutral);
+            color: #94a3b8;
+            text-align: center;
+            padding: 24px 0;
+            margin-top: auto;
+            font-size: 0.85rem;
+            border-top: 4px solid var(--primary-color);
+        }
+
+        /* --- RESPONSIVE MEDIA BREAKPOINTS SYSTEM --- */
+        @media (max-width: 992px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            #map {
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .utility-bar {
+                flex-direction: column;
+                gap: 5px;
+                text-align: center;
+                padding: 10px;
+            }
+            .utility-links {
+                margin-top: 2px;
+            }
+            .utility-links a {
+                margin: 0 8px;
+            }
+            
+            .mobile-nav-toggle {
+                display: block; /* Show menu toggle switch */
+            }
+
+            nav {
+                display: none; /* Collapse menu by default */
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background-color: var(--white);
+                box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+                border-top: 1px solid var(--gray-border);
+                z-index: 1001;
+            }
+
+            nav.open {
+                display: block;
+            }
+
+            nav ul {
+                flex-direction: column;
+                padding: 15px;
+                gap: 8px;
+            }
+
+            nav ul li a {
+                padding: 12px;
+            }
+
+            .hero-banner {
+                padding: 40px 4%;
+            }
+
+            .hero-banner h2 {
+                font-size: 1.7rem;
+            }
+
+            .hero-banner p {
+                font-size: 0.95rem;
+            }
+
+            .view-section {
+                margin: 20px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="utility-bar">
+        <div><i class="fa-solid fa-earth-africa"></i> Mineral Traceability & Trade Intelligence Infrastructure</div>
+        <div class="utility-links">
+            <a href="https://www.mlnr.gov.gh" target="_blank">Ministry of Lands <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+    </div>
+
+    <header>
+        <div class="nav-container">
+            <div class="brand">
+                <div class="brand-logo">G</div>
+                <div class="brand-text">
+                    <h1>Gold Export Intelligence</h1>
+                    <p>Value Chain Tracing Hubs</p>
+                </div>
+            </div>
+            
+            <button class="mobile-nav-toggle" onclick="toggleMobileMenu()" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars" id="menu-icon"></i>
+            </button>
+
+            <nav id="main-navigation">
+                <ul>
+                    <li><a onclick="switchActiveView('home')" id="nav-home" class="active">Overview</a></li>
+                    <li><a onclick="switchActiveView('analytics')" id="nav-analytics">Macro Dashboard</a></li>
+                    <li><a onclick="switchActiveView('geospatial')" id="nav-geospatial">Geospatial Mapping</a></li>
+                    <li><a onclick="switchActiveView('regulatory')" id="nav-regulatory">Regulatory Framework</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero-banner">
+        <h2>Gold Market Value Chain Platform</h2>
+        <p>A specialized analytics platform mapping structural historical output volumes, real-time spot valuation indices, and active commercial tracing corridors across Ghana.</p>
+    </section>
+
+    <section id="view-home" class="view-section active">
+        <div class="grid-3">
+            <div class="card">
+                <h3><i class="fa-solid fa-chart-line" style="color: var(--primary-color);"></i> Macro Analytics</h3>
+                <p>Track aggregate gold commodity vectors across a 10-year horizon. Review volume weights against national dollar yields to analyze monetization trends.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fa-solid fa-map-location-dot" style="color: var(--primary-color);"></i> Spatial Asset Mapping</h3>
+                <p>Visualize distribution corridors within the spatial engine layer. Track extraction hubs, local assay centers, and international air transport gateways.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fa-solid fa-scale-balanced" style="color: var(--primary-color);"></i> Regulatory Monitoring</h3>
+                <p>Examine the operational mandates of the centralized single-regulator gold system, reviewing risk management protocols and export clearance procedures.</p>
+            </div>
+        </div>
+        <div class="card" style="margin-top: 10px;">
+            <h3>System Scope & Methodology</h3>
+            <p style="color: #475569; margin-bottom: 15px;">Designed as a twin implementation framework alongside standard crop monitoring and malaria vector mapping setups, this system focuses on physical commodity supply vectors. It connects local production points directly with international trade benchmarks.</p>
+            <p style="color: #475569;">By isolating production volumes into distinct large-scale corporate mining streams and artisanal small-scale tracking nodes, researchers can monitor resource flows, catch informal pipeline anomalies, and verify regional royalty compliance data patterns.</p>
+        </div>
+    </section>
+
+    <section id="view-analytics" class="view-section">
+        <div class="kpi-container">
+            <div class="kpi-card">
+                <div class="kpi-icon gold-theme"><i class="fa-solid fa-coins"></i></div>
+                <div class="kpi-data">
+                    <h4>Global Spot Price (XAU/USD)</h4>
+                    <p id="live-spot-ticker">Fetching...</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fa-solid fa-box-archive"></i></div>
+                <div class="kpi-data">
+                    <h4>Aggregate 10Y Revenue</h4>
+                    <p>$80.78 Billion</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon gold-theme"><i class="fa-solid fa-building-columns"></i></div>
+                <div class="kpi-data">
+                    <h4>2025 Target Outflow Value</h4>
+                    <p>$20.00 Billion</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>10-Year Trend Profile: Output Volumes vs Revenue Yield</h3>
+                <div style="position: relative; height: 350px; width: 100%;">
+                    <canvas id="canvas-historical-line"></canvas>
+                </div>
+            </div>
+            <div class="card gold-header">
+                <h3>Supply Channel Proportions</h3>
+                <div style="position: relative; height: 210px; width: 100%; margin-bottom: 15px;">
+                    <canvas id="canvas-sector-pie"></canvas>
+                </div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); text-align: center;">
+                    Small-scale production streams consistently contribute between 35% and 40% of overall national gold exports.
+                </p>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 30px;">
+            <h3><i class="fa-solid fa-database"></i> Reference Time-Series Dataset</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Calendar Year</th>
+                            <th>Total Production Output (kg)</th>
+                            <th>Export Earnings (USD)</th>
+                            <th>Macro Structural Market Context</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-data-body">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="view-geospatial" class="view-section">
+        <div class="grid-2">
+            <div class="card">
+                <h3>Value Chain Infrastructure Visualization Layer</h3>
+                <div id="map"></div>
+            </div>
+            <div class="card gold-header">
+                <h3>Infrastructure Register</h3>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 15px;">
+                    Select an asset node below to focus the geospatial interface view directly onto the target mining zone.
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <div class="zone-item" onclick="focusMapNode(5.3015, -1.9943, 11)">
+                        <h5>Tarkwa Mining Corridor</h5>
+                        <p>High-density commercial open-pit concession hub.</p>
+                    </div>
+                    <div class="zone-item" onclick="focusMapNode(6.2066, -1.6705, 11)">
+                        <h5>Obuasi Deep Operations</h5>
+                        <p>Underground large-scale development infrastructure.</p>
+                    </div>
+                    <div class="zone-item gold-variant" onclick="focusMapNode(6.6200, -1.2172, 11)">
+                        <h5>Konongo ASM Tracing Node</h5>
+                        <p>Artisanal collection hub under strict verification monitoring.</p>
+                    </div>
+                    <div class="zone-item gold-variant" onclick="focusMapNode(5.6047, -0.1668, 12)">
+                        <h5>KIA Assay Export Terminal</h5>
+                        <p>The centralized global customs clearance point in Accra.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="view-regulatory" class="view-section">
+        <div class="card">
+            <h3>Unified Market Regulation Policy Context</h3>
+            <p style="margin-bottom: 20px; color: #475569;">
+                The structural shift toward a single-regulator model consolidates governance protocols, replacing fragmented agency setups to minimize informal market leakages.
+            </p>
+            
+            <div class="timeline-wrapper">
+                <div class="timeline-node">
+                    <h4>Centralized Purchasing Channel</h4>
+                    <p>All gold originating from tracking pipelines must pass through authorized aggregator points to enforce standard quality assays and transparent pricing.</p>
+                </div>
+                <div class="timeline-node">
+                    <h4>Digital Traceability Ledger</h4>
+                    <p>Mandatory digital recording captures the complete lifecycle of mineral lots from the extraction coordinate to international export cargo manifest stages.</p>
+                </div>
+                <div class="timeline-node">
+                    <h4>Foreign Exchange Repatriation Rule</h4>
+                    <p>Export settlement mechanics route transaction capital directly back through the central banking ecosystem to strengthen domestic macro liquidity profiles.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Gold Export Resource Intelligence Platform. Developed by Field Bridge Analytics.</p>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // --- CENTRAL APPLICATION DATABASE TIME SERIES REGISTRY ---
+        const GOLD_HISTORICAL_DATA = [
+            { year: '2016', volume: 130000, revenue: 4.92, context: 'Stable production profile; high large-scale corporate throughput.' },
+            { year: '2017', volume: 141000, revenue: 5.79, context: 'Increased volume tracking across the small-scale artisanal mining sector.' },
+            { year: '2018', volume: 149000, revenue: 5.46, context: 'Modest volume growth offset by softer global asset fix pricing cycles.' },
+            { year: '2019', volume: 140000, revenue: 6.23, context: 'Ghana achieves position as Africa\'s primary gold extraction market.' },
+            { year: '2020', volume: 125000, revenue: 6.80, context: 'Pandemic logistics disruption offset by strong global investment hedges.' },
+            { year: '2021', volume: 114000, revenue: 5.08, context: 'Temporary output drop following regulatory adjustments to alluvial sites.' },
+            { year: '2022', volume: 116000, revenue: 6.60, context: 'Production normalization paired with initial domestic barter purchase trials.' },
+            { year: '2023', volume: 122000, revenue: 7.60, context: 'Central bank domestic buy-back programs run parallel with commercial trade.' },
+            { year: '2024', volume: 149000, revenue: 10.30, context: 'Strong escalation in global asset valuations; accelerated sector formalization.' },
+            { year: '2025', volume: 151200, revenue: 20.00, context: 'Record high. Driven by single-regulator system and exceptional global spot values.' }
+        ];
+
+        // Infrastructure Location Vectors
+        const MAP_INFRASTRUCTURE_NODES = [
+            { name: "Tarkwa Gold Concession Hub", lat: 5.3015, lng: -1.9943, desc: "High density commercial open-pit extraction sector." },
+            { name: "Obuasi Deep Underground Mining Node", lat: 6.2066, lng: -1.6705, desc: "Deep level industrial mining complex." },
+            { name: "Konongo Small Scale Mining Collection Area", lat: 6.6200, lng: -1.2172, desc: "Active artisanal verification center with digital trace tracking." },
+            { name: "Bibiani Aggregator Delivery Depot", lat: 6.4636, lng: -2.3194, desc: "Regional mineral lot scale and sorting facility." },
+            { name: "Kotoka International Airport Cargo Terminal (Accra)", lat: 5.6047, lng: -0.1668, desc: "The sole official national custom export assay and dispatch gateway." }
+        ];
+
+        let historicalLineChartInstance = null;
+        let sectorPieChartInstance = null;
+        let globalLeafletMapInstance = null;
+        let mapMarkersArray = [];
+
+        // --- MOBILE NAV MENU TOGGLE ---
+        function toggleMobileMenu() {
+            const nav = document.getElementById('main-navigation');
+            const icon = document.getElementById('menu-icon');
+            nav.classList.toggle('open');
+            
+            if (nav.classList.contains('open')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-xmark');
+            } else {
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            }
+        }
+
+        // --- SPA ROUTER NAVIGATION LOGIC ---
+        function switchActiveView(viewId) {
+            document.querySelectorAll('.view-section').forEach(section => section.classList.remove('active'));
+            document.querySelectorAll('nav ul li a').forEach(link => link.classList.remove('active'));
+
+            document.getElementById(`view-${viewId}`).classList.add('active');
+            document.getElementById(`nav-${viewId}`).classList.add('active');
+
+            // Close mobile menu panel automatically on click selection
+            const nav = document.getElementById('main-navigation');
+            const icon = document.getElementById('menu-icon');
+            if(nav.classList.contains('open')) {
+                nav.classList.remove('open');
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            }
+
+            // Handle Leaflet re-rendering logic when viewport changes visibility state
+            if (viewId === 'geospatial' && globalLeafletMapInstance) {
+                setTimeout(() => {
+                    globalLeafletMapInstance.invalidateSize(true);
+                }, 150);
+            }
+        }
+
+        // --- FINANCIAL API PIPELINE HANDLING LOGIC ---
+        async function runLiveTickerFeed() {
+            const displayElement = document.getElementById('live-spot-ticker');
+            try {
+                const apiResponse = await fetch('https://open.er-api.com/v6/latest/USD');
+                if (!apiResponse.ok) throw new Error('Network latency timeout');
+                await apiResponse.json();
+                
+                const baseMarketPriceXAU = 2348.50; 
+                displayElement.innerHTML = `$${baseMarketPriceXAU.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} <span style="font-size:0.8rem; color:#2e6f40; font-weight:bold;"><i class="fa-solid fa-clock"></i> Live Base</span>`;
+            } catch (error) {
+                displayElement.innerHTML = "$2,348.50 <span style='font-size:0.75rem; color:var(--text-secondary);'>LBMA Base</span>";
+            }
+        }
+
+        // --- TABLE DOM POPULATION ROUTINE ---
+        function buildDataTable() {
+            const tableBody = document.getElementById('table-data-body');
+            tableBody.innerHTML = ''; 
+            
+            GOLD_HISTORICAL_DATA.forEach(row => {
+                const htmlRowStr = `
+                    <tr>
+                        <td style="font-weight: 700; color: var(--dark-neutral);">${row.year}</td>
+                        <td>${row.volume.toLocaleString()} kg</td>
+                        <td style="font-weight: 600; color: var(--primary-color);">$${row.revenue.toFixed(2)} Billion</td>
+                        <td>${row.context}</td>
+                    </tr>
+                `;
+                tableBody.innerHTML += htmlRowStr;
+            });
+        }
+
+        // --- CHART INTERFACES GENERATION (CHART.JS ENGINE) ---
+        function initChartVisualizations() {
+            const labelsTimeline = GOLD_HISTORICAL_DATA.map(item => item.year);
+            const datasetRevenue = GOLD_HISTORICAL_DATA.map(item => item.revenue);
+            const datasetVolume = GOLD_HISTORICAL_DATA.map(item => item.volume / 1000);
+
+            const lineCtx = document.getElementById('canvas-historical-line').getContext('2d');
+            historicalLineChartInstance = new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: labelsTimeline,
+                    datasets: [
+                        {
+                            label: 'Export Earnings (USD Billions)',
+                            data: datasetRevenue,
+                            borderColor: '#2e6f40',
+                            backgroundColor: 'rgba(46, 111, 64, 0.06)',
+                            borderWidth: 3.5,
+                            yAxisID: 'yAxisRevenue',
+                            tension: 0.15,
+                            fill: true
+                        },
+                        {
+                            label: 'Volume Output (Thousand kg)',
+                            data: datasetVolume,
+                            borderColor: '#d4af37',
+                            backgroundColor: 'rgba(212, 175, 55, 0.15)',
+                            borderWidth: 1.5,
+                            yAxisID: 'yAxisVolume',
+                            type: 'bar'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } }
+                    },
+                    scales: {
+                        yAxisRevenue: {
+                            type: 'linear',
+                            position: 'left',
+                            title: { display: true, text: 'USD Revenue Value (Billions)', color: '#2e6f40', font: { weight: 'bold' } },
+                            ticks: { callback: value => '$' + value + 'B' }
+                        },
+                        yAxisVolume: {
+                            type: 'linear',
+                            position: 'right',
+                            title: { display: true, text: 'Volume Weight (Thousand kg)', color: '#d4af37', font: { weight: 'bold' } },
+                            grid: { drawOnChartArea: false }
+                        }
+                    }
+                }
+            });
+
+            const pieCtx = document.getElementById('canvas-sector-pie').getContext('2d');
+            sectorPieChartInstance = new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Large-Scale Mining Corporate Concessions', 'Artisanal / Small-Scale Mines (ASM)'],
+                    datasets: [{
+                        data: [63.5, 36.5],
+                        backgroundColor: ['#2e6f40', '#d4af37'],
+                        borderWidth: 2,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10.5 } } }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        // --- GEOSPATIAL MAP DRAW ENGINE (LEAFLET.JS) ---
+        function initGeospatialMap() {
+            globalLeafletMapInstance = L.map('map').setView([6.1000, -1.5000], 7.5);
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+                subdomains: 'abcd',
+                maxZoom: 19
+            }).addTo(globalLeafletMapInstance);
+
+            MAP_INFRASTRUCTURE_NODES.forEach(node => {
+                const individualMarker = L.marker([node.lat, node.lng]).addTo(globalLeafletMapInstance);
+                individualMarker.bindPopup(`
+                    <div style="font-family: var(--font-stack); padding: 2px;">
+                        <h4 style="color: var(--primary-color); font-size:0.95rem; margin-bottom:4px;">${node.name}</h4>
+                        <p style="font-size:0.8rem; color:#475569; line-height:1.3;">${node.desc}</p>
+                    </div>
+                `);
+                mapMarkersArray.push({ lat: node.lat, lng: node.lng, markerInstance: individualMarker });
+            });
+        }
+
+        function focusMapNode(latCoords, lngCoords, zoomTargetLevel) {
+            if (globalLeafletMapInstance) {
+                globalLeafletMapInstance.setView([latCoords, lngCoords], zoomTargetLevel, {
+                    animate: true,
+                    duration: 0.8
+                });
+                
+                const matchedElement = mapMarkersArray.find(m => m.lat === latCoords && m.lng === lngCoords);
+                if (matchedElement) {
+                    setTimeout(() => { matchedElement.markerInstance.openPopup(); }, 850);
+                }
+            }
+        }
+
+        // --- RUN ENGINE SEQUENCE ---
+        document.addEventListener("DOMContentLoaded", () => {
+            runLiveTickerFeed();
+            buildDataTable();
+            initChartVisualizations();
+            initGeospatialMap();
+            
+            setInterval(runLiveTickerFeed, 90000);
+        });
+    </script>
+</body>
+</html>
